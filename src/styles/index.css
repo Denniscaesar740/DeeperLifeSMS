@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-primary: #0284c7;
+    --brand-primary-hover: #0369a1;
+    --brand-dark: #082f49;
+    --accent-pink: #db2777;
+    --accent-magenta: #be185d;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-amber-400 selection:text-slate-900 transition-colors duration-200;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Print Friendly Styles */
+@media print {
+
+  /* 1. Global Print Reset */
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide site layout elements, sidebars, headers, controls, and buttons */
+  header,
+  aside,
+  nav,
+  button,
+  select,
+  input,
+  .no-print,
+  .sidebar,
+  .top-header,
+  [role="navigation"] {
+    display: none !important;
+  }
+
+  /* Hide all elements on page by default */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Make ONLY the printable report card and its descendants visible */
+  .print-card,
+  .print-card *,
+  [data-printable="true"],
+  [data-printable="true"] * {
+    visibility: visible !important;
+  }
+
+  /* Position the report card to fill the printed page */
+  .print-card,
+  [data-printable="true"] {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #064e3b !important;
+    border-radius: 0 !important;
+  }
+}

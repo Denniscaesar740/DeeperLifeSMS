@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+server/node_modules/
+.pnpm-store/
+
+# Local Environment files
+.env
+.env.local
+.env.development.local
+.env.production.local
+server/.env
+
+# Build & Output
+dist/
+server/dist/
+dist-ssr/
+*.local
+
+# Logs & temp
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
