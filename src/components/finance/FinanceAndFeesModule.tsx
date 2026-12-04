@@ -653,38 +653,44 @@ export const FinanceAndFeesModule: React.FC<FinanceProps> = ({
                 </div>
             </div>
 
-            {/* Navigation Tabs */}
-            <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 gap-4 text-xs font-bold scrollbar-none">
-                <button
-                    onClick={() => setActiveTab('invoices')}
-                    className={`pb-3 whitespace-nowrap transition-colors border-b-2 cursor-pointer ${activeTab === 'invoices' ? 'border-sky-800 dark:border-sky-500 text-sky-900 dark:text-sky-400 font-extrabold' : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'}`}
-                >
-                    Invoices & Ledger ({filteredInvoices.length})
-                </button>
-                <button
-                    onClick={() => setActiveTab('structures')}
-                    className={`pb-3 whitespace-nowrap transition-colors border-b-2 cursor-pointer ${activeTab === 'structures' ? 'border-sky-800 dark:border-sky-500 text-sky-900 dark:text-sky-400 font-extrabold' : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'}`}
-                >
-                    Fee Structures ({feeStructures.length})
-                </button>
-                <button
-                    onClick={() => setActiveTab('discounts')}
-                    className={`pb-3 whitespace-nowrap transition-colors border-b-2 cursor-pointer ${activeTab === 'discounts' ? 'border-sky-800 dark:border-sky-500 text-sky-900 dark:text-sky-400 font-extrabold' : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'}`}
-                >
-                    Discounts & Scholarships
-                </button>
-                <button
-                    onClick={() => setActiveTab('debtors')}
-                    className={`pb-3 whitespace-nowrap transition-colors border-b-2 cursor-pointer ${activeTab === 'debtors' ? 'border-sky-800 dark:border-sky-500 text-sky-900 dark:text-sky-400 font-extrabold' : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'}`}
-                >
-                    Debtor Aging & SMS Recovery ({debtors.length})
-                </button>
-                <button
-                    onClick={() => setActiveTab('expenses')}
-                    className={`pb-3 whitespace-nowrap transition-colors border-b-2 cursor-pointer ${activeTab === 'expenses' ? 'border-sky-800 dark:border-sky-500 text-sky-900 dark:text-sky-400 font-extrabold' : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'}`}
-                >
-                    Expenses ({expenses.length})
-                </button>
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                {[
+                    { id: 'invoices', label: 'Invoices & Ledger', icon: Receipt, count: filteredInvoices.length, desc: 'Billed Student Accounts' },
+                    { id: 'structures', label: 'Fee Structures', icon: FileText, count: feeStructures.length, desc: 'Class Level Blueprints' },
+                    { id: 'discounts', label: 'Discounts & Grants', icon: Percent, desc: 'Scholarships & Waivers' },
+                    { id: 'debtors', label: 'Debtor Recovery', icon: AlertCircle, count: debtors.length, desc: 'Overdue Balances & Comms' },
+                    { id: 'expenses', label: 'School Expenses', icon: TrendingUp, count: expenses.length, desc: 'Operational Outflows' },
+                ].map((item) => {
+                    const isActive = activeTab === item.id;
+                    const IconNode = item.icon;
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveTab(item.id as any)}
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-sky-950 to-slate-900 border-sky-500 shadow-md text-white ring-2 ring-sky-500/20'
+                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-1.5">
+                                <div className={`p-1.5 rounded-lg ${isActive ? 'bg-sky-500/20 text-sky-400' : 'bg-slate-100 dark:bg-slate-800 text-sky-600 dark:text-sky-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-4 h-4" />
+                                </div>
+                                <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full ${isActive ? 'bg-sky-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                                    {item.count}
+                                </span>
+                            </div>
+                            <h4 className={`font-bold text-xs truncate ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {item.label}
+                            </h4>
+                            <p className={`text-[9px] truncate mt-0.5 ${isActive ? 'text-sky-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {item.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* TAB 1: INVOICES & PAYMENTS */}

@@ -334,35 +334,44 @@ export function TeacherLeaveAndAttendancePage({
                 </div>
             </div>
 
-            {/* Main Navigation Sub-Tabs */}
-            <div className="flex bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm gap-2 text-xs font-bold">
-                <button
-                    onClick={() => setActiveSubTab('class_attendance')}
-                    className={`flex-1 py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${activeSubTab === 'class_attendance'
-                        ? 'bg-emerald-800 text-white shadow-md'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                        }`}
-                >
-                    <UserCheck className="w-4 h-4" /> Student Class Register
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('parent_leave_requests')}
-                    className={`flex-1 py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${activeSubTab === 'parent_leave_requests'
-                        ? 'bg-emerald-800 text-white shadow-md'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                        }`}
-                >
-                    <FileText className="w-4 h-4" /> Parent Leave Approvals Queue ({parentRequests.filter(r => r.status === 'PENDING').length})
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('my_personal_leave')}
-                    className={`flex-1 py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${activeSubTab === 'my_personal_leave'
-                        ? 'bg-emerald-800 text-white shadow-md'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                        }`}
-                >
-                    <Calendar className="w-4 h-4" /> My Staff Attendance & Leave
-                </button>
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                    { id: 'class_attendance', label: 'Student Class Register', icon: UserCheck, desc: 'Daily Roll Call & Status' },
+                    { id: 'parent_leave_requests', label: 'Parent Leave Approvals', icon: FileText, count: parentRequests.filter(r => r.status === 'PENDING').length, desc: 'Pending Absence Requests' },
+                    { id: 'my_personal_leave', label: 'My Staff Attendance', icon: Calendar, desc: 'Duty Clock-In & Leave' },
+                ].map((item) => {
+                    const isActive = activeSubTab === item.id;
+                    const IconNode = item.icon;
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveSubTab(item.id as any)}
+                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-emerald-900 to-slate-900 border-emerald-500 shadow-md text-white ring-2 ring-emerald-500/20'
+                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-2">
+                                <div className={`p-2 rounded-lg ${isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-5 h-5" />
+                                </div>
+                                {item.count != null && item.count > 0 && (
+                                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">
+                                        {item.count} Pending
+                                    </span>
+                                )}
+                            </div>
+                            <h3 className={`font-bold text-xs ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {item.label}
+                            </h3>
+                            <p className={`text-[10px] mt-0.5 ${isActive ? 'text-emerald-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {item.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* TAB 1: CLASS ATTENDANCE REGISTER */}

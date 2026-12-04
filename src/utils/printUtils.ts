@@ -29,6 +29,23 @@ export function printDocument(htmlBodyContent: string, documentTitle = 'DL_Schoo
         return;
     }
 
+    let printed = false;
+    const triggerPrint = () => {
+        if (printed) return;
+        printed = true;
+        try {
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+        } catch (e) {
+            console.warn('[PrintEngine] print() call failed:', e);
+        }
+        setTimeout(() => {
+            if (document.body.contains(iframe)) {
+                document.body.removeChild(iframe);
+            }
+        }, 2500);
+    };
+
     const fullHtml = `
         <!DOCTYPE html>
         <html lang="en">
@@ -190,15 +207,11 @@ export function printDocument(htmlBodyContent: string, documentTitle = 'DL_Schoo
     doc.write(fullHtml);
     doc.close();
 
-    setTimeout(() => {
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-        setTimeout(() => {
-            if (document.body.contains(iframe)) {
-                document.body.removeChild(iframe);
-            }
-        }, 1500);
-    }, 400);
+    // Primary trigger: fires once iframe document finishes parsing after doc.write
+    iframe.contentWindow!.onload = () => triggerPrint();
+
+    // Safety fallback: if onload doesn't fire within 700ms (e.g. same-origin quirk), trigger manually
+    setTimeout(() => triggerPrint(), 700);
 }
 
 /**

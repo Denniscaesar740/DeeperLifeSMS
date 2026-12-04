@@ -154,29 +154,39 @@ export const TeacherPortalModule: React.FC<TeacherProps> = ({
                 </div>
             </div>
 
-            {/* Tabs */}
-            <div className="flex border-b border-slate-200 gap-6 text-xs font-bold">
-                <button
-                    onClick={() => setActiveTab('marksheet')}
-                    className={`pb-3 transition-colors border-b-2 cursor-pointer ${activeTab === 'marksheet' ? 'border-emerald-800 text-emerald-900 font-extrabold' : 'border-transparent text-slate-500 hover:text-slate-900'
-                        }`}
-                >
-                    Continuous Assessment Marksheet (CA)
-                </button>
-                <button
-                    onClick={() => setActiveTab('attendance')}
-                    className={`pb-3 transition-colors border-b-2 cursor-pointer ${activeTab === 'attendance' ? 'border-emerald-800 text-emerald-900 font-extrabold' : 'border-transparent text-slate-500 hover:text-slate-900'
-                        }`}
-                >
-                    Daily Attendance Roll Call
-                </button>
-                <button
-                    onClick={() => setActiveTab('leave')}
-                    className={`pb-3 transition-colors border-b-2 cursor-pointer ${activeTab === 'leave' ? 'border-emerald-800 text-emerald-900 font-extrabold' : 'border-transparent text-slate-500 hover:text-slate-900'
-                        }`}
-                >
-                    My Leave & Absence Applications
-                </button>
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                    { id: 'marksheet', label: 'Continuous Assessment (CA)', icon: BookOpen, desc: 'Score Entry & Grading' },
+                    { id: 'attendance', label: 'Daily Roll Call', icon: CheckCircle, desc: 'Class Attendance Register' },
+                    { id: 'leave', label: 'Leave Applications', icon: Clock, desc: 'Absence & Leave Requests' },
+                ].map((item) => {
+                    const isActive = activeTab === item.id;
+                    const IconNode = item.icon;
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveTab(item.id as any)}
+                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-emerald-900 to-slate-900 border-emerald-500 shadow-md text-white ring-2 ring-emerald-500/20'
+                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-2">
+                                <div className={`p-2 rounded-lg ${isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-100 dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-5 h-5" />
+                                </div>
+                            </div>
+                            <h3 className={`font-bold text-xs ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {item.label}
+                            </h3>
+                            <p className={`text-[10px] mt-0.5 ${isActive ? 'text-emerald-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {item.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Marksheet View */}

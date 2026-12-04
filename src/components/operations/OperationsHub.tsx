@@ -148,15 +148,39 @@ export const OperationsHub: React.FC = () => {
                 </p>
             </div>
 
-            {/* Sub-Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-700 gap-1.5 overflow-x-auto pb-1">
-                {tabs.map(t => (
-                    <button key={t.key} onClick={() => setActiveSubTab(t.key)}
-                        className={`pb-2 px-3 transition-colors border-b-2 cursor-pointer flex items-center gap-1.5 whitespace-nowrap text-xs font-bold ${activeSubTab === t.key ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400' : 'border-transparent text-slate-500 dark:text-slate-400'}`}>
-                        <t.icon className="w-3.5 h-3.5" /> {t.label}
-                        {t.count != null && <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 font-mono">{t.count}</span>}
-                    </button>
-                ))}
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {tabs.map(t => {
+                    const isActive = activeSubTab === t.key;
+                    return (
+                        <button
+                            key={t.key}
+                            onClick={() => setActiveSubTab(t.key)}
+                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-emerald-900 to-slate-900 border-emerald-500 shadow-md text-white ring-2 ring-emerald-500/20'
+                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-2">
+                                <div className={`p-2 rounded-lg ${isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-100 dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 group-hover:scale-110'} transition-transform`}>
+                                    <t.icon className="w-5 h-5" />
+                                </div>
+                                {t.count != null && (
+                                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                                        {t.count}
+                                    </span>
+                                )}
+                            </div>
+                            <h3 className={`font-bold text-xs ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {t.label}
+                            </h3>
+                            <p className={`text-[10px] mt-0.5 ${isActive ? 'text-emerald-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                Manage &amp; view logs
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {loading && <div className="text-center py-6 text-slate-400 text-xs">Loading operations data...</div>}

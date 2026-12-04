@@ -307,29 +307,45 @@ export const ParentPortalModule: React.FC<ParentPortalProps> = ({
             </div>
 
             {/* Navigation Tabs Bar */}
-            <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 gap-3 text-xs font-bold scrollbar-none">
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 {[
-                    { id: 'overview', label: 'Overview & Attendance' },
-                    { id: 'academic_results', label: 'Academic Results & Report Cards' },
-                    { id: 'fees_payments', label: 'Fees, Invoices & Mobile Money' },
-                    { id: 'assignments_homework', label: 'Homework & Teachers Remarks' },
-                    { id: 'staff_communication', label: 'Meetings & Staff Contacts' },
-                    { id: 'leave_requests', label: 'Apply For Student Leave' },
-                    { id: 'pickup_transport', label: 'Pickup Persons & Transport' },
-                    { id: 'announcements_events', label: 'Announcements & Calendar' },
-                    { id: 'profile_account', label: 'My Parent Record & Security' },
-                ].map((t) => (
-                    <button
-                        key={t.id}
-                        onClick={() => setActiveTab(t.id as any)}
-                        className={`pb-3 whitespace-nowrap border-b-2 transition-all cursor-pointer ${activeTab === t.id
-                            ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-400 font-black'
-                            : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                    { id: 'overview', label: 'Overview & Attendance', icon: Home, desc: 'Student Summary & Roll' },
+                    { id: 'academic_results', label: 'Results & Reports', icon: Award, desc: 'Term Grades & Cards' },
+                    { id: 'fees_payments', label: 'Fees & Mobile Money', icon: CreditCard, desc: 'Bills & MoMo Pay' },
+                    { id: 'assignments_homework', label: 'Homework & Remarks', icon: FileText, desc: 'Tasks & Teacher Notes' },
+                    { id: 'staff_communication', label: 'Staff Meetings & Comms', icon: MessageSquare, desc: 'Contact Class Teachers' },
+                    { id: 'leave_requests', label: 'Apply Student Leave', icon: Clock, desc: 'Request Absence Permission' },
+                    { id: 'pickup_transport', label: 'Pickup & Bus Transport', icon: Bus, desc: 'Authorized Pickups' },
+                    { id: 'announcements_events', label: 'Notices & Calendar', icon: Bell, desc: 'School Bulletins' },
+                    { id: 'profile_account', label: 'My Parent Profile', icon: UserIcon, desc: 'Account & Security' },
+                ].map((t) => {
+                    const isActive = activeTab === t.id;
+                    const IconNode = t.icon;
+                    return (
+                        <button
+                            key={t.id}
+                            onClick={() => setActiveTab(t.id as any)}
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-emerald-900 to-slate-900 border-emerald-500 shadow-md text-white ring-2 ring-emerald-500/20'
+                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-slate-700/50'
                             }`}
-                    >
-                        {t.label}
-                    </button>
-                ))}
+                        >
+                            <div className="flex items-center justify-between mb-1.5">
+                                <div className={`p-1.5 rounded-lg ${isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-100 dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-4 h-4" />
+                                </div>
+                            </div>
+                            <h4 className={`font-bold text-xs truncate ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {t.label}
+                            </h4>
+                            <p className={`text-[9px] truncate mt-0.5 ${isActive ? 'text-emerald-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {t.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* SUB-TAB 1: OVERVIEW & ATTENDANCE */}

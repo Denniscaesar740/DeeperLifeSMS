@@ -172,30 +172,45 @@ export const AuditLogsAndSettings: React.FC<AuditProps> = ({ auditLogs }) => {
                 </div>
             )}
 
-            {/* Navigation Tabs Bar */}
-            <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 gap-3 text-xs font-bold scrollbar-none">
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 {[
-                    { id: 'school_profile', label: 'School Identity & Branding' },
-                    { id: 'academic_terms', label: 'Academic Years & Terms' },
-                    { id: 'grading_policy', label: 'Grading & Assessment Weights' },
-                    { id: 'finance_templates', label: 'Fee Structures & Templates' },
-                    { id: 'id_formats', label: 'ID & Numbering Formats' },
-                    { id: 'communication_gateways', label: 'SMS & Payment Gateways' },
-                    { id: 'backup_security', label: 'Security & Backup Policies' },
-                    { id: 'rbac_matrix', label: 'RBAC Roles Matrix' },
-                    { id: 'audit_logs', label: 'Security Audit Logs' },
-                ].map((t) => (
-                    <button
-                        key={t.id}
-                        onClick={() => setActiveTab(t.id as any)}
-                        className={`pb-3 whitespace-nowrap border-b-2 transition-all cursor-pointer ${activeTab === t.id
-                            ? 'border-emerald-700 dark:border-emerald-400 text-emerald-900 dark:text-emerald-400 font-black'
-                            : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                    { id: 'school_profile', label: 'School Identity & Branding', icon: Building2, desc: 'Name, Crest & Contacts' },
+                    { id: 'academic_terms', label: 'Academic Years & Terms', icon: Calendar, desc: 'Session Dates & Deadlines' },
+                    { id: 'grading_policy', label: 'Grading & Assessment Weights', icon: Award, desc: 'CA Rules & WAEC Grading' },
+                    { id: 'finance_templates', label: 'Fee Structures & Templates', icon: Receipt, desc: 'Billing Blueprints & Terms' },
+                    { id: 'id_formats', label: 'ID & Numbering Formats', icon: FileText, desc: 'Staff, Student & Receipt IDs' },
+                    { id: 'communication_gateways', label: 'SMS & Payment Gateways', icon: MessageSquare, desc: 'MoMo & SMS Hub' },
+                    { id: 'backup_security', label: 'Security & Backup Policies', icon: HardDrive, desc: 'Database Backups & SSL' },
+                    { id: 'rbac_matrix', label: 'RBAC Roles Matrix', icon: Shield, desc: 'Role Permissions & Access' },
+                    { id: 'audit_logs', label: 'Security Audit Logs', icon: ShieldAlert, desc: 'Real-time System Trail' },
+                ].map((item) => {
+                    const isActive = activeTab === item.id;
+                    const IconNode = item.icon;
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveTab(item.id as any)}
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-emerald-950 to-slate-900 border-emerald-500 shadow-md text-white ring-2 ring-emerald-500/20'
+                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                             }`}
-                    >
-                        {t.label}
-                    </button>
-                ))}
+                        >
+                            <div className="flex items-center justify-between mb-1.5">
+                                <div className={`p-1.5 rounded-lg ${isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-4 h-4" />
+                                </div>
+                            </div>
+                            <h4 className={`font-bold text-xs truncate ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {item.label}
+                            </h4>
+                            <p className={`text-[9px] truncate mt-0.5 ${isActive ? 'text-emerald-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {item.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* SECTION 1: SCHOOL IDENTITY & BRANDING */}

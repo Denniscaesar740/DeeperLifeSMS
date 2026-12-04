@@ -109,6 +109,7 @@ function getMenuGroupsForRole(role: string): NavGroup[] {
                     title: 'COMMAND CENTER',
                     items: [
                         { id: 'dashboard', label: 'Executive Dashboard', icon: LayoutDashboard },
+                        { id: 'branches', label: 'Branches & Campuses', icon: Building2 },
                     ],
                 },
                 {
@@ -174,12 +175,6 @@ function getMenuGroupsForRole(role: string): NavGroup[] {
                     items: [
                         { id: 'examinations', label: 'Exams & Results', icon: FileCheck },
                         { id: 'timetable', label: 'Timetable', icon: Calendar },
-                    ],
-                },
-                {
-                    title: 'ADMISSIONS PORTAL',
-                    items: [
-                        { id: 'admission_portal', label: 'Online Admission Portal', icon: ClipboardList },
                     ],
                 },
                 {
@@ -315,12 +310,6 @@ function getMenuGroupsForRole(role: string): NavGroup[] {
                         { id: 'admissions', label: 'Applications Desk', icon: ClipboardList },
                         { id: 'students', label: 'Enrolled Students', icon: Users },
                         { id: 'leave_attendance', label: 'My Leave & Attendance', icon: CheckCircle2 },
-                    ],
-                },
-                {
-                    title: 'ONLINE PORTAL',
-                    items: [
-                        { id: 'admission_portal', label: 'Admission Portal', icon: GraduationCap },
                     ],
                 },
                 {

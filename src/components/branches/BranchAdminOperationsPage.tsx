@@ -72,32 +72,43 @@ export const BranchAdminOperationsPage: React.FC = () => {
                 </div>
             </div>
 
-            {/* Navigation Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 gap-3 overflow-x-auto pb-1 font-bold">
-                <button
-                    onClick={() => setActiveSubTab('library')}
-                    className={`pb-2.5 whitespace-nowrap transition border-b-2 flex items-center gap-2 cursor-pointer ${activeSubTab === 'library' ? 'border-emerald-600 text-emerald-600 font-black' : 'border-transparent text-slate-500'}`}
-                >
-                    <Library className="w-4 h-4" /> Campus Library ({libraryBooks.length})
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('transport')}
-                    className={`pb-2.5 whitespace-nowrap transition border-b-2 flex items-center gap-2 cursor-pointer ${activeSubTab === 'transport' ? 'border-emerald-600 text-emerald-600 font-black' : 'border-transparent text-slate-500'}`}
-                >
-                    <Bus className="w-4 h-4" /> Bus Routes ({transportRoutes.length})
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('clinic')}
-                    className={`pb-2.5 whitespace-nowrap transition border-b-2 flex items-center gap-2 cursor-pointer ${activeSubTab === 'clinic' ? 'border-emerald-600 text-emerald-600 font-black' : 'border-transparent text-slate-500'}`}
-                >
-                    <Stethoscope className="w-4 h-4" /> Health Clinic ({clinicVisits.length})
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('gate')}
-                    className={`pb-2.5 whitespace-nowrap transition border-b-2 flex items-center gap-2 cursor-pointer ${activeSubTab === 'gate' ? 'border-emerald-600 text-emerald-600 font-black' : 'border-transparent text-slate-500'}`}
-                >
-                    <ShieldCheck className="w-4 h-4" /> Gate Visitors ({gatePasses.length})
-                </button>
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                    { id: 'library', label: 'Campus Library', icon: Library, count: libraryBooks.length, desc: 'Catalogue & Borrowings' },
+                    { id: 'transport', label: 'Bus Routes', icon: Bus, count: transportRoutes.length, desc: 'Vehicle & Driver Schedule' },
+                    { id: 'clinic', label: 'Health Clinic', icon: Stethoscope, count: clinicVisits.length, desc: 'Patient Visit Records' },
+                    { id: 'gate', label: 'Gate Security', icon: ShieldCheck, count: gatePasses.length, desc: 'Visitor Passes & Check-ins' },
+                ].map((item) => {
+                    const isActive = activeSubTab === item.id;
+                    const IconNode = item.icon;
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveSubTab(item.id as any)}
+                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-emerald-900 to-slate-900 border-emerald-500 shadow-md text-white ring-2 ring-emerald-500/20'
+                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-2">
+                                <div className={`p-2 rounded-lg ${isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-5 h-5" />
+                                </div>
+                                <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                                    {item.count}
+                                </span>
+                            </div>
+                            <h3 className={`font-bold text-xs ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {item.label}
+                            </h3>
+                            <p className={`text-[10px] mt-0.5 ${isActive ? 'text-emerald-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {item.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Content Views */}

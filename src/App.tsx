@@ -42,7 +42,6 @@ import { AdmissionsEnrolledStudentsPage } from './components/admissions/Admissio
 import { AdmissionsOfficerDesk } from './components/admissions/AdmissionsOfficerDesk';
 import { SuperAdminStaffDirectoryPage } from './components/admin/SuperAdminStaffDirectoryPage';
 import { SuperAdminTimetablePage } from './components/admin/SuperAdminTimetablePage';
-import { AdmissionPortal } from './components/admissions/portal/AdmissionPortal';
 import { TeacherScoreEntryModule } from './components/teachers/TeacherScoreEntryModule';
 import { TeacherCommunicationHub } from './components/teachers/TeacherCommunicationHub';
 import { AuditorProcurementReview } from './components/audit/AuditorProcurementReview';
@@ -105,7 +104,6 @@ const TAB_TO_PATH: Record<string, string> = {
     dashboard: 'dashboard',
     branches: 'branches',
     admissions: 'admissions',
-    admission_portal: 'admissions',
     students: 'students',
     teachers: 'teachers',
     academics: 'academics',
@@ -124,9 +122,6 @@ const PATH_TO_TAB: Record<string, NavTab> = {
     'dashboard': 'dashboard',
     'branches': 'branches',
     'admissions': 'admissions',
-    'admission': 'admission_portal',
-    'admission-portal': 'admission_portal',
-    'admission_portal': 'admission_portal',
     'students': 'students',
     'teachers': 'teachers',
     'academics': 'examinations',
@@ -140,7 +135,7 @@ const PATH_TO_TAB: Record<string, NavTab> = {
     'communication': 'communication',
     'operations': 'operations',
     'audit': 'audit_settings',
-    'parents': 'admission_portal',
+    'parents': 'dashboard',
 };
 
 function getCurrentRouteTab(): NavTab {
@@ -622,8 +617,6 @@ export function App() {
                 return <AuditLogsAndSettings auditLogs={auditLogs} />;
             case 'leave_attendance':
                 return <SuperAdminLeaveAndAttendancePage currentUser={currentUser} branches={branches} students={students} />;
-            case 'admission_portal':
-                return <AdmissionPortal branches={branches} userRole={currentUser.role} />;
             default:
                 return (
                     <RoleDashboardRouter currentUser={currentUser} branches={branches} students={students}
@@ -671,8 +664,6 @@ export function App() {
                 return <BranchAdminOperationsPage />;
             case 'leave_attendance':
                 return <BranchAdminLeaveAndAttendancePage currentUser={currentUser} branches={scopedBranches} students={scopedStudents} />;
-            case 'admission_portal':
-                return <AdmissionPortal branches={scopedBranches} userRole={currentUser.role} />;
             default:
                 return (
                     <RoleDashboardRouter currentUser={currentUser} branches={scopedBranches} students={scopedStudents}
@@ -793,8 +784,6 @@ export function App() {
                 return <AdmissionsCommunicationPage />;
             case 'leave_attendance':
                 return <StaffPersonalLeaveAndAttendancePage currentUser={currentUser} />;
-            case 'admission_portal':
-                return <AdmissionPortal branches={scopedBranches} userRole={currentUser.role} />;
             default:
                 return <AdmissionsDashboard admissions={scopedAdmissions} onNavigateTab={nav} />;
         }
@@ -885,18 +874,6 @@ export function App() {
     };
 
     if (!isAuthenticated) {
-        const path = typeof window !== 'undefined' ? window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase() : '';
-        const hash = typeof window !== 'undefined' ? window.location.hash.replace(/^#\/?/, '').toLowerCase() : '';
-
-        // Admission portal is rendered ONLY if path or hash explicitly specifies admissions
-        const isAdmissionPortalRoute = (path !== '' && path !== 'login') && (
-            ['admissions', 'admission', 'admission-portal', 'admission_portal', 'portal'].includes(path) ||
-            ['admissions', 'admission', 'admission-portal', 'admission_portal', 'portal'].includes(hash)
-        );
-
-        if (isAdmissionPortalRoute) {
-            return <AdmissionPortal branches={branches} />;
-        }
         return <LoginPage onLoginSuccess={handleLoginSuccess} />;
     }
 

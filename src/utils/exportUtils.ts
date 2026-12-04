@@ -218,3 +218,85 @@ export function exportAcademicTranscriptCSV(student: any, assessments: any[], fi
     exportToCSV(name, headers, rows);
 }
 
+/**
+ * Generic CSV / Tabular file parser for CSV and TSV/Excel exported files.
+ * Parses raw string content into structured JSON rows.
+ */
+export function parseCSVContent(csvText: string): { headers: string[]; data: Record<string, string>[] } {
+    // Strip BOM character if present
+    const cleanText = csvText.replace(/^\uFEFF/, '');
+    const lines = cleanText.split(/\r\n|\n|\r/).filter(line => line.trim() !== '');
+
+    if (lines.length === 0) {
+        return { headers: [], data: [] };
+    }
+
+    const parseLine = (line: string): string[] => {
+        const result: string[] = [];
+        let current = '';
+        let inQuotes = false;
+        
+        // Detect delimiter: tab or comma
+        const isTabDelimited = line.includes('\t') && !line.includes(',');
+        const delimiter = isTabDelimited ? '\t' : ',';
+
+        for (let i = 0; i < line.length; i++) {
+            const char = line[i];
+            const nextChar = line[i + 1];
+
+            if (char === '"') {
+                if (inQuotes && nextChar === '"') {
+                    current += '"';
+                    i++; // skip escaped quote
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            } else if (char === delimiter && !inQuotes) {
+                result.push(current.trim());
+                current = '';
+            } else {
+                current += char;
+            }
+        }
+        result.push(current.trim());
+        return result;
+    };
+
+    const headers = parseLine(lines[0]);
+    const data: Record<string, string>[] = [];
+
+    for (let i = 1; i < lines.length; i++) {
+        const values = parseLine(lines[i]);
+        if (values.length === 0 || (values.length === 1 && !values[0])) continue;
+
+        const row: Record<string, string> = {};
+        headers.forEach((header, idx) => {
+            row[header] = values[idx] || '';
+        });
+        data.push(row);
+    }
+
+    return { headers, data };
+}
+
+/**
+ * Reads a File object (CSV/TSV/Excel plain text download) from an input element.
+ */
+export function readCSVFile(file: File): Promise<{ headers: string[]; data: Record<string, string>[] }> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const text = e.target?.result as string;
+                const parsed = parseCSVContent(text);
+                resolve(parsed);
+            } catch (err) {
+                reject(err);
+            }
+        };
+        reader.onerror = (error) => reject(error);
+        reader.readAsText(file);
+    });
+}
+
+

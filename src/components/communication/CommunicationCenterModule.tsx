@@ -109,35 +109,44 @@ export function CommunicationCenterModule({ branches = [] }: CommunicationProps)
                 </div>
             </div>
 
-            {/* Sub-Tab Navigation */}
-            <div className="flex border-b border-slate-200 dark:border-slate-700 gap-2">
-                <button
-                    onClick={() => setActiveSubTab('composer')}
-                    className={`px-3 py-1.5 text-xs font-semibold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'composer'
-                        ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400'
-                        }`}
-                >
-                    <Send className="h-3.5 w-3.5" /> Message Broadcast Composer
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('logs')}
-                    className={`px-3 py-1.5 text-xs font-semibold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'logs'
-                        ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400'
-                        }`}
-                >
-                    <Clock className="h-3.5 w-3.5" /> Delivery Logs ({broadcasts.length})
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('templates')}
-                    className={`px-3 py-1.5 text-xs font-semibold border-b-2 transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'templates'
-                        ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400'
-                        }`}
-                >
-                    <Sparkles className="h-3.5 w-3.5" /> Message Templates ({templates.length})
-                </button>
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                    { id: 'composer', label: 'Message Broadcast Composer', icon: Send, desc: 'SMS, WhatsApp & Email Dispatch' },
+                    { id: 'logs', label: 'Delivery Logs', icon: Clock, count: broadcasts.length, desc: 'Sent Messages & Gateway Status' },
+                    { id: 'templates', label: 'Message Templates', icon: Sparkles, count: templates.length, desc: 'Pre-Approved Notification Blueprints' },
+                ].map((item) => {
+                    const isActive = activeSubTab === item.id;
+                    const IconNode = item.icon;
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveSubTab(item.id as any)}
+                            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-indigo-900 to-slate-900 border-indigo-500 shadow-md text-white ring-2 ring-indigo-500/20'
+                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-500/50 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-2">
+                                <div className={`p-2 rounded-lg ${isActive ? 'bg-indigo-500/20 text-indigo-400' : 'bg-slate-100 dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-5 h-5" />
+                                </div>
+                                {item.count != null && (
+                                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                                        {item.count}
+                                    </span>
+                                )}
+                            </div>
+                            <h3 className={`font-bold text-xs ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {item.label}
+                            </h3>
+                            <p className={`text-[10px] mt-0.5 ${isActive ? 'text-indigo-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {item.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* TAB 1: BROADCAST COMPOSER */}

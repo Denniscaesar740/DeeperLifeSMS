@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-server/node_modules/
 .pnpm-store/
 
 # Local Environment files
@@ -8,11 +7,9 @@ server/node_modules/
 .env.local
 .env.development.local
 .env.production.local
-server/.env
 
 # Build & Output
 dist/
-server/dist/
 dist-ssr/
 *.local
 

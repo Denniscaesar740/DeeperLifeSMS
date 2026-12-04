@@ -18,6 +18,7 @@ import {
 import { Student, AssessmentRecord, User } from '../../types';
 import { useModal } from '../../context/ModalContext';
 import { calculateWaecGrade } from '../../utils/validation';
+import { printTableReport } from '../../utils/printUtils';
 
 interface TeacherScoreEntryProps {
     students: Student[];
@@ -182,6 +183,36 @@ export const TeacherScoreEntryModule: React.FC<TeacherScoreEntryProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2.5">
+                    <button
+                        onClick={() => {
+                            const entries = Object.values(scoreMap);
+                            const headers = ['Student Name', 'Classwork (10)', 'Homework (10)', 'Project (10)', 'Midterm (10)', 'Exam (60)', 'Total', 'Grade', 'Remarks'];
+                            const rows = classStudents.map(st => {
+                                const e = scoreMap[st.id];
+                                if (!e) return [st.fullName, '-', '-', '-', '-', '-', '-', '-', '-'];
+                                return [
+                                    st.fullName,
+                                    e.classWorkScore,
+                                    e.homeworkScore,
+                                    e.projectScore,
+                                    e.midTermScore,
+                                    e.examScore,
+                                    `${e.totalScore}%`,
+                                    e.grade,
+                                    e.remarks || ''
+                                ];
+                            });
+                            printTableReport(
+                                `${selectedSubject} Marksheet — ${selectedLevel}`,
+                                `${selectedTerm} • ${academicYear} • Teacher: ${currentUser.fullName}`,
+                                headers,
+                                rows
+                            );
+                        }}
+                        className="px-4 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer border-b-2 border-slate-900"
+                    >
+                        <Printer className="w-4 h-4" /> Print Marksheet
+                    </button>
                     <button
                         onClick={handleSaveAllScores}
                         disabled={isSaving}

@@ -467,38 +467,53 @@ export const AcademicsManagementModule: React.FC<AcademicsModuleProps> = ({
                 </div>
             </div>
 
-            {/* Navigation Sub-Tabs */}
-            <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 gap-2 text-xs font-bold scrollbar-none">
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 {[
-                    { id: 'score_entry', label: 'Score Entry Marksheet', adminOnly: false },
-                    { id: 'results', label: 'Class Results Broadsheet', adminOnly: false },
-                    { id: 'report_cards', label: 'Terminal Report Cards', adminOnly: false },
-                    { id: 'assignments', label: 'Assignments Manager', adminOnly: false },
-                    { id: 'materials', label: 'Learning Materials Repository', adminOnly: false },
-                    { id: 'academic_calendar', label: 'Academic-Year & Term Manager', adminOnly: true },
-                    { id: 'class_structure', label: 'Classes, Sections & Subjects Setup', adminOnly: true },
-                    { id: 'promotion', label: 'Student Promotion & Rollover Engine', adminOnly: true },
-                    { id: 'assessments', label: 'Assessment Policy Setup', adminOnly: true },
-                    { id: 'grading', label: 'WAEC Grading Scale', adminOnly: true },
+                    { id: 'score_entry', label: 'Score Entry Marksheet', icon: BookOpen, desc: 'Class Scores & CA', adminOnly: false },
+                    { id: 'results', label: 'Class Results Broadsheet', icon: Award, desc: 'Master Tabulation Sheet', adminOnly: false },
+                    { id: 'report_cards', label: 'Terminal Report Cards', icon: Printer, desc: 'Official Terminal Reports', adminOnly: false },
+                    { id: 'assignments', label: 'Assignments Manager', icon: FileText, desc: 'Homework & Projects', adminOnly: false },
+                    { id: 'materials', label: 'Learning Repository', icon: Upload, desc: 'Class Notes & Syllabi', adminOnly: false },
+                    { id: 'academic_calendar', label: 'Academic Year & Term', icon: Calendar, desc: 'Term Dates & Reopening', adminOnly: true },
+                    { id: 'class_structure', label: 'Classes & Subjects', icon: Layers, desc: 'Streams, Levels & Subjects', adminOnly: true },
+                    { id: 'promotion', label: 'Student Rollover Engine', icon: TrendingUp, desc: 'Pass/Fail Promotion', adminOnly: true },
+                    { id: 'assessments', label: 'Assessment Policy', icon: Sliders, desc: 'CA Weights & Rules', adminOnly: true },
+                    { id: 'grading', label: 'WAEC Grading Scale', icon: GraduationCap, desc: 'Standard Grade Cutoffs', adminOnly: true },
                 ]
                     .filter((t) => isAdminRole || !t.adminOnly)
-                    .map((t) => (
-                        <button
-                            key={t.id}
-                            onClick={() => setActiveSubTab(t.id as any)}
-                            className={`pb-2 whitespace-nowrap border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${activeSubTab === t.id
-                                ? 'border-sky-700 dark:border-sky-400 text-sky-900 dark:text-sky-400 font-black'
-                                : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                    .map((item) => {
+                        const isActive = activeSubTab === item.id;
+                        const IconNode = item.icon;
+                        return (
+                            <button
+                                key={item.id}
+                                onClick={() => setActiveSubTab(item.id as any)}
+                                className={`p-3 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                    isActive
+                                        ? 'bg-gradient-to-br from-sky-950 to-slate-900 border-sky-500 shadow-md text-white ring-2 ring-sky-500/20'
+                                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-sky-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                                 }`}
-                        >
-                            {t.label}
-                            {t.adminOnly && (
-                                <span className="px-1.5 py-0.2 bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-extrabold text-[9px] rounded uppercase">
-                                    Admin
-                                </span>
-                            )}
-                        </button>
-                    ))}
+                            >
+                                <div className="flex items-center justify-between mb-1.5">
+                                    <div className={`p-1.5 rounded-lg ${isActive ? 'bg-sky-500/20 text-sky-400' : 'bg-slate-100 dark:bg-slate-800 text-sky-600 dark:text-sky-400 group-hover:scale-110'} transition-transform`}>
+                                        <IconNode className="w-4 h-4" />
+                                    </div>
+                                    {item.adminOnly && (
+                                        <span className="px-1.5 py-0.5 bg-amber-500/20 text-amber-500 font-bold text-[9px] rounded uppercase">
+                                            Admin
+                                        </span>
+                                    )}
+                                </div>
+                                <h4 className={`font-bold text-xs truncate ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                    {item.label}
+                                </h4>
+                                <p className={`text-[9px] truncate mt-0.5 ${isActive ? 'text-sky-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                    {item.desc}
+                                </p>
+                            </button>
+                        );
+                    })}
             </div>
 
             {/* TAB 1: ACADEMIC CALENDAR & TERM MANAGEMENT */}

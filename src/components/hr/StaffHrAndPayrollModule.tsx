@@ -403,58 +403,46 @@ export function StaffHrAndPayrollModule() {
                 </div>
             </div>
 
-            {/* Navigation Tabs */}
-            <div className="flex border-b border-slate-200 dark:border-slate-700 gap-1.5">
-                <button
-                    onClick={() => setActiveSubTab('payroll')}
-                    className={`px-3 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition cursor-pointer ${activeSubTab === 'payroll'
-                        ? 'border-sky-600 text-sky-600 dark:text-sky-400 dark:border-sky-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <DollarSign className="h-3.5 w-3.5" />
-                    Ghana Payroll & Payslips
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('directory')}
-                    className={`px-3 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition cursor-pointer ${activeSubTab === 'directory'
-                        ? 'border-sky-600 text-sky-600 dark:text-sky-400 dark:border-sky-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <Users className="h-3.5 w-3.5" />
-                    Staff Directory ({staffList.length})
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('appraisals')}
-                    className={`px-3 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition cursor-pointer ${activeSubTab === 'appraisals'
-                        ? 'border-sky-600 text-sky-600 dark:text-sky-400 dark:border-sky-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <Award className="h-3.5 w-3.5" />
-                    Performance Appraisals
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('leave')}
-                    className={`px-3 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition cursor-pointer ${activeSubTab === 'leave'
-                        ? 'border-sky-600 text-sky-600 dark:text-sky-400 dark:border-sky-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <Calendar className="h-3.5 w-3.5" />
-                    Leave Approvals ({leaveRequests.filter((l) => l.status === 'PENDING').length} Pending)
-                </button>
-                <button
-                    onClick={() => setActiveSubTab('attendance')}
-                    className={`px-3 py-2 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition cursor-pointer ${activeSubTab === 'attendance'
-                        ? 'border-sky-600 text-sky-600 dark:text-sky-400 dark:border-sky-400'
-                        : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                        }`}
-                >
-                    <ClipboardCheck className="h-3.5 w-3.5" />
-                    Staff Attendance
-                </button>
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                {[
+                    { id: 'payroll', label: 'Ghana Payroll & Payslips', icon: DollarSign, desc: 'GRA PAYE & SSNIT Tier 1/2' },
+                    { id: 'directory', label: 'Staff Directory', icon: Users, count: staffList.length, desc: 'Employee Profiles & Roles' },
+                    { id: 'appraisals', label: 'Performance Appraisals', icon: Award, desc: 'KPI Ratings & Review' },
+                    { id: 'leave', label: 'Leave Approvals', icon: Calendar, count: leaveRequests.filter((l) => l.status === 'PENDING').length, desc: 'Staff Absence Permission' },
+                    { id: 'attendance', label: 'Staff Attendance', icon: ClipboardCheck, desc: 'Daily Duty Clock-In Log' },
+                ].map((item) => {
+                    const isActive = activeSubTab === item.id;
+                    const IconNode = item.icon;
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveSubTab(item.id as any)}
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-sky-950 to-slate-900 border-sky-500 shadow-md text-white ring-2 ring-sky-500/20'
+                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-500/50 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-1.5">
+                                <div className={`p-1.5 rounded-lg ${isActive ? 'bg-sky-500/20 text-sky-400' : 'bg-slate-100 dark:bg-slate-700 text-sky-600 dark:text-sky-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-4 h-4" />
+                                </div>
+                                {item.count != null && (
+                                    <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full ${isActive ? 'bg-sky-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                                        {item.count}
+                                    </span>
+                                )}
+                            </div>
+                            <h4 className={`font-bold text-xs truncate ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {item.label}
+                            </h4>
+                            <p className={`text-[9px] truncate mt-0.5 ${isActive ? 'text-sky-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {item.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* TAB 1: GHANA PAYROLL ENGINE */}

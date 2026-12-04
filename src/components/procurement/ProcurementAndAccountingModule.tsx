@@ -240,14 +240,45 @@ export function ProcurementAndAccountingModule() {
             {successMsg && <div className="p-4 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-sm font-semibold flex items-center gap-2 animate-in fade-in"><CheckCircle2 className="h-5 w-5 shrink-0" />{successMsg}</div>}
             {errorMsg && <div className="p-4 bg-red-50 text-red-800 border border-red-200 rounded-xl text-sm font-semibold flex items-center gap-2"><AlertCircle className="h-5 w-5 shrink-0" />{errorMsg}</div>}
 
-            {/* Sub-Tab Navigation */}
-            <div className="flex border-b border-slate-200 dark:border-slate-700 gap-2 overflow-x-auto pb-1">
-                <button onClick={() => setActiveSubTab('coa')} className={`px-3 py-1.5 text-xs font-semibold border-b-2 whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'coa' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-600 dark:text-slate-400'}`}><Layers className="h-3.5 w-3.5" /> Chart of Accounts ({chartOfAccounts.length})</button>
-                <button onClick={() => setActiveSubTab('journal')} className={`px-3 py-1.5 text-xs font-semibold border-b-2 whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'journal' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-600 dark:text-slate-400'}`}><FileSpreadsheet className="h-3.5 w-3.5" /> Journals ({journalEntries.length})</button>
-                <button onClick={() => setActiveSubTab('orders')} className={`px-3 py-1.5 text-xs font-semibold border-b-2 whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'orders' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-600 dark:text-slate-400'}`}><ShoppingCart className="h-3.5 w-3.5" /> Purchase Orders ({purchaseOrders.length})</button>
-                <button onClick={() => setActiveSubTab('quotes')} className={`px-3 py-1.5 text-xs font-semibold border-b-2 whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'quotes' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-600 dark:text-slate-400'}`}><FileText className="h-3.5 w-3.5" /> Supplier Quotes ({supplierQuotes.length})</button>
-                <button onClick={() => setActiveSubTab('grn')} className={`px-3 py-1.5 text-xs font-semibold border-b-2 whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'grn' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-600 dark:text-slate-400'}`}><PackageCheck className="h-3.5 w-3.5" /> Goods Received ({grnList.length})</button>
-                <button onClick={() => setActiveSubTab('reconciliation')} className={`px-3 py-1.5 text-xs font-semibold border-b-2 whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer ${activeSubTab === 'reconciliation' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-600 dark:text-slate-400'}`}><CheckCircle2 className="h-3.5 w-3.5" /> Bank Reconciliation ({reconciliations.length})</button>
+            {/* Interactive Module Cards Grid Navigation */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                {[
+                    { id: 'coa', label: 'Chart of Accounts', icon: Layers, count: chartOfAccounts.length, desc: 'GL & Ledger Accounts' },
+                    { id: 'journal', label: 'Journals', icon: FileSpreadsheet, count: journalEntries.length, desc: 'Double-Entry Postings' },
+                    { id: 'orders', label: 'Purchase Orders', icon: ShoppingCart, count: purchaseOrders.length, desc: 'Vendor Orders' },
+                    { id: 'quotes', label: 'Supplier Quotes', icon: FileText, count: supplierQuotes.length, desc: 'Bids & Estimates' },
+                    { id: 'grn', label: 'Goods Received', icon: PackageCheck, count: grnList.length, desc: 'Delivery Notes' },
+                    { id: 'reconciliation', label: 'Bank Reconcile', icon: CheckCircle2, count: reconciliations.length, desc: 'Statement Matching' },
+                ].map((item) => {
+                    const isActive = activeSubTab === item.id;
+                    const IconNode = item.icon;
+                    return (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveSubTab(item.id as any)}
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                                isActive
+                                    ? 'bg-gradient-to-br from-indigo-900 to-slate-900 border-indigo-500 shadow-md text-white ring-2 ring-indigo-500/20'
+                                    : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-500/50 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                            }`}
+                        >
+                            <div className="flex items-center justify-between mb-1.5">
+                                <div className={`p-1.5 rounded-lg ${isActive ? 'bg-indigo-500/20 text-indigo-300' : 'bg-slate-100 dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 group-hover:scale-110'} transition-transform`}>
+                                    <IconNode className="w-4 h-4" />
+                                </div>
+                                <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full ${isActive ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                                    {item.count}
+                                </span>
+                            </div>
+                            <h4 className={`font-bold text-xs truncate ${isActive ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+                                {item.label}
+                            </h4>
+                            <p className={`text-[9px] truncate mt-0.5 ${isActive ? 'text-indigo-200/80' : 'text-slate-500 dark:text-slate-400'}`}>
+                                {item.desc}
+                            </p>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* TAB 1: CHART OF ACCOUNTS */}
