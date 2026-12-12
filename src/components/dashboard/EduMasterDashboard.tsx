@@ -31,8 +31,9 @@ import {
     Pie,
     Cell
 } from 'recharts';
-import { User, Student, Branch, FeeInvoice } from '../../types';
+import { User, Student, Branch, FeeInvoice, AssessmentRecord, AdmissionApplication } from '../../types';
 import { useModal } from '../../context/ModalContext';
+import { AiAnalysisPanel } from './AiAnalysisPanel';
 
 interface DashboardProps {
     currentUser: User;
@@ -40,6 +41,8 @@ interface DashboardProps {
     branches: Branch[];
     onQuickAction: (action: string) => void;
     invoices?: FeeInvoice[];
+    assessments?: AssessmentRecord[];
+    admissions?: AdmissionApplication[];
 }
 
 export const EduMasterDashboard: React.FC<DashboardProps> = ({
@@ -48,11 +51,11 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
     branches,
     onQuickAction,
     invoices,
+    assessments = [],
+    admissions = [],
 }) => {
     const { showAlert } = useModal();
     const [timeRange, setTimeRange] = useState<'week' | 'month' | 'term'>('month');
-    const [showAiModal, setShowAiModal] = useState(false);
-    const [smsSent, setSmsSent] = useState(false);
     const [showQuickMenu, setShowQuickMenu] = useState(false);
 
     // Dynamic Analytics Computation from Live App States
@@ -97,18 +100,6 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
             outstanding: Number(Math.max(0.1, baseOuts - (factor * 0.4)).toFixed(1)),
         };
     });
-
-    const handleSendSmsReminders = () => {
-        setSmsSent(true);
-        setTimeout(() => {
-            showAlert({
-                title: 'SMS Reminders Sent',
-                message: 'AI Automated Payment Reminder SMS dispatched to 47 parents with outstanding GHS balances!',
-                variant: 'success'
-            });
-            setSmsSent(false);
-        }, 1200);
-    };
 
     return (
         <div className="space-y-4 animate-in fade-in duration-300 font-sans text-xs">
@@ -158,45 +149,6 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
                         className="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm cursor-pointer"
                     >
                         <Bell className="w-3.5 h-3.5" />
-                    </button>
-                </div>
-            </div>
-
-            {/* AI Insight Banner */}
-            <div className="bg-gradient-to-r from-sky-900 via-sky-800 to-sky-950 dark:bg-sky-950 text-white rounded-2xl p-4 lg:p-5 shadow-lg border border-sky-700 dark:border-sky-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 relative overflow-hidden">
-                <div className="flex items-start gap-3 z-10">
-                    <div className="w-9 h-9 rounded-full bg-sky-800/80 border border-pink-500/40 text-amber-400 flex items-center justify-center shrink-0 shadow-inner">
-                        <Zap className="w-4 h-4 fill-amber-400" />
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">
-                                AI Insight
-                            </span>
-                            <span className="bg-pink-600 text-white text-[9px] px-1.5 py-0.5 rounded-full font-mono font-bold">
-                                Live Analytics
-                            </span>
-                        </div>
-                        <p className="text-xs text-sky-100 font-sans leading-relaxed mt-0.5 max-w-3xl">
-                            Grade 7A shows a <strong className="text-amber-300">12% drop in Mathematics</strong>. AI recommends additional revision sessions before end-term exams. <strong>47 parents</strong> have outstanding balances — AI-generated reminder SMS ready to send.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 z-10 shrink-0 self-end md:self-center font-sans text-xs">
-                    <button
-                        onClick={() => setShowAiModal(true)}
-                        className="px-3.5 py-2 rounded-xl border border-sky-400/40 text-white font-bold hover:bg-sky-800/60 transition-all cursor-pointer text-xs"
-                    >
-                        View Analysis
-                    </button>
-                    <button
-                        onClick={handleSendSmsReminders}
-                        disabled={smsSent}
-                        className="px-3.5 py-2 rounded-xl bg-[#f59e0b] hover:bg-amber-500 text-slate-950 font-black tracking-wide shadow hover:shadow-md transition-all cursor-pointer flex items-center gap-1.5 text-xs"
-                    >
-                        <MessageSquare className="w-3.5 h-3.5" />
-                        {smsSent ? 'Sending...' : 'Send SMS Reminders'}
                     </button>
                 </div>
             </div>
@@ -409,30 +361,40 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
                 </div>
             </div>
 
+            {/* Advanced Live AI Analysis Panel */}
+            <AiAnalysisPanel
+                students={students}
+                branches={branches}
+                invoices={invoices || []}
+                assessments={assessments}
+                admissions={admissions}
+                onNavigateTab={onQuickAction}
+            />
+
             {/* Floating Action Button (+) */}
             <div className="fixed bottom-6 right-6 z-40">
                 {showQuickMenu && (
                     <div className="mb-3 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 p-2 space-y-1 w-48 font-sans text-xs animate-in slide-in-from-bottom-2">
                         <button
-                            onClick={() => { onQuickAction('add_student'); setShowQuickMenu(false); }}
+                            onClick={() => { onQuickAction('students'); setShowQuickMenu(false); }}
                             className="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold transition-colors"
                         >
                             + Enroll New Student
                         </button>
                         <button
-                            onClick={() => { onQuickAction('collect_fee'); setShowQuickMenu(false); }}
+                            onClick={() => { onQuickAction('finance'); setShowQuickMenu(false); }}
                             className="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold transition-colors"
                         >
                             + Record Fee Payment
                         </button>
                         <button
-                            onClick={() => { onQuickAction('enter_scores'); setShowQuickMenu(false); }}
+                            onClick={() => { onQuickAction('examinations'); setShowQuickMenu(false); }}
                             className="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold transition-colors"
                         >
                             + Enter Exam Marks
                         </button>
                         <button
-                            onClick={() => { onQuickAction('announcement'); setShowQuickMenu(false); }}
+                            onClick={() => { onQuickAction('communication'); setShowQuickMenu(false); }}
                             className="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold transition-colors"
                         >
                             + Post Announcement
@@ -448,49 +410,6 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
                 </button>
             </div>
 
-            {/* AI Analysis Modal */}
-            {showAiModal && (
-                <div className="fixed inset-0 bg-slate-900/60 z-50 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden font-sans">
-                        <div className="bg-sky-900 dark:bg-sky-950 text-white p-6">
-                            <h3 className="font-serif text-xl font-bold flex items-center gap-2">
-                                <Zap className="w-5 h-5 text-amber-400 fill-amber-400" />
-                                AI Learning & Financial Diagnosis
-                            </h3>
-                            <p className="text-xs text-sky-200 mt-1">
-                                Automated predictive insights generated for DL Schools Ghana
-                            </p>
-                        </div>
-                        <div className="p-6 space-y-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                            <div className="p-4 bg-amber-50 dark:bg-amber-950/40 rounded-2xl border border-amber-200 dark:border-amber-900/40">
-                                <strong className="text-amber-900 dark:text-amber-300 text-sm font-bold block mb-1">
-                                    1. Mathematics Score Deficit (Grade 7A)
-                                </strong>
-                                <p>
-                                    Class average decreased from 82% to 70% in mid-term tests. Key weakness identified in Quadratic Equations. Recommended action: Assign 2 extra weekly revision periods under Mr. Boakye.
-                                </p>
-                            </div>
-
-                            <div className="p-4 bg-sky-50 dark:bg-sky-950/40 rounded-2xl border border-sky-200 dark:border-sky-900/40">
-                                <strong className="text-sky-900 dark:text-sky-300 text-sm font-bold block mb-1">
-                                    2. Debt Recovery & Fee Collection Rate
-                                </strong>
-                                <p>
-                                    87% of total billed fees (GHS 2.4M) collected. 47 guardians have an aggregate GHS 360,000 balance due before August 15.
-                                </p>
-                            </div>
-                        </div>
-                        <div className="p-4 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-                            <button
-                                onClick={() => setShowAiModal(false)}
-                                className="px-5 py-2.5 bg-slate-900 dark:bg-slate-700 text-white rounded-xl text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-600 transition-colors"
-                            >
-                                Close Analysis
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 };

@@ -323,12 +323,14 @@ export const AdmissionsModule: React.FC<AdmissionsProps> = ({
                     </p>
                 </div>
 
-                <button
-                    onClick={() => setShowApplyModal(true)}
+                <a
+                    href="https://admissiondeeperlifeschools.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="px-3.5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-extrabold shadow transition-all flex items-center gap-1.5 cursor-pointer self-start sm:self-auto border-b-2 border-pink-700"
                 >
                     + Submit New Parent Application
-                </button>
+                </a>
             </div>
 
             {/* Filter & Search Bar */}

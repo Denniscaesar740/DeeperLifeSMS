@@ -47,11 +47,27 @@ function calculateGhanaPayroll(basicSalaryGHS: number, allowancesGHS: number = 0
     };
 }
 
-// 1. GET /api/v1/hr/staff - List all staff
-hrRouter.get('/staff', authenticateToken, async (_req: Request, res: Response) => {
+// 1. GET /api/v1/hr/staff - List all staff (supports optional branchId, department, status filters)
+hrRouter.get('/staff', authenticateToken, async (req: Request, res: Response) => {
     try {
-        let staff = await StaffModel.find().lean();
-        if (staff.length === 0) {
+        const filter: Record<string, any> = {};
+        if (req.query.branchId && req.query.branchId !== 'ALL' && req.query.branchId !== 'undefined') {
+            filter.branchId = String(req.query.branchId);
+        }
+        if (req.query.department && req.query.department !== 'ALL' && req.query.department !== 'undefined') {
+            filter.department = String(req.query.department);
+        }
+        if (req.query.status && req.query.status !== 'ALL' && req.query.status !== 'undefined') {
+            filter.status = String(req.query.status);
+        }
+
+        let staff = await StaffModel.find(filter)
+            .select('-__v')
+            .sort({ createdAt: -1 })
+            .lean();
+
+        // Only auto-seed when the entire collection is empty (no filters applied)
+        if (staff.length === 0 && Object.keys(filter).length === 0) {
             const initialStaff = [
                 {
                     staffNo: 'DLS-STF-101',
@@ -102,8 +118,8 @@ hrRouter.get('/staff', authenticateToken, async (_req: Request, res: Response) =
                     status: 'ACTIVE',
                 }
             ];
-            await StaffModel.insertMany(initialStaff);
-            staff = await StaffModel.find().lean();
+            const inserted = await StaffModel.insertMany(initialStaff);
+            staff = inserted.map((doc) => doc.toObject());
         }
         const formatted = staff.map(fmt);
         return res.json({ count: formatted.length, staff: formatted });

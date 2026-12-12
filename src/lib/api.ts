@@ -142,7 +142,16 @@ export const api = {
 
     // 9. HR & Staff Management
     hr: {
-        getStaff: () => fetchApi<{ count: number; staff: any[] }>('/hr/staff'),
+        getStaff: (params?: { branchId?: string; department?: string; status?: string }) => {
+            const clean = new URLSearchParams();
+            if (params) {
+                Object.entries(params).forEach(([k, v]) => {
+                    if (v && v !== 'ALL') clean.set(k, v);
+                });
+            }
+            const query = clean.toString();
+            return fetchApi<{ count: number; staff: any[] }>(query ? `/hr/staff?${query}` : '/hr/staff');
+        },
         createStaff: (data: any) => fetchApi<any>('/hr/staff', { method: 'POST', body: JSON.stringify(data) }),
         updateStaff: (id: string, data: any) => fetchApi<any>(`/hr/staff/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
         deleteStaff: (id: string) => fetchApi<any>(`/hr/staff/${id}`, { method: 'DELETE' }),

@@ -37,5 +37,9 @@ const StaffSchema: Schema = new Schema(
     { timestamps: true }
 );
 
+StaffSchema.index({ branchId: 1, status: 1 });
+StaffSchema.index({ department: 1 });
+StaffSchema.index({ createdAt: -1 });
+
 export const StaffModel = mongoose.models.Staff || mongoose.model<IStaff>('Staff', StaffSchema);
 

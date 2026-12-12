@@ -113,6 +113,8 @@ export function RoleDashboardRouter(props: RoleDashboardRouterProps) {
             branches={props.branches}
             students={props.students}
             invoices={props.invoices}
+            assessments={props.assessments}
+            admissions={props.admissions}
             onQuickAction={(act: string) => props.onNavigateTab(act)}
         />
     );

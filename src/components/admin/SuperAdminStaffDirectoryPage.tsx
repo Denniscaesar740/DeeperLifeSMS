@@ -23,10 +23,30 @@ interface SuperAdminStaffDirectoryPageProps {
     branches?: Branch[];
 }
 
+const STAFF_CACHE_KEY = 'dl_staff_directory_cache';
+
+function readCachedStaff(): Staff[] {
+    try {
+        const raw = sessionStorage.getItem(STAFF_CACHE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+        }
+    } catch { }
+    return [];
+}
+
+function writeCachedStaff(list: Staff[]) {
+    try {
+        sessionStorage.setItem(STAFF_CACHE_KEY, JSON.stringify(list));
+    } catch { }
+}
+
 export function SuperAdminStaffDirectoryPage({ branches = [] }: SuperAdminStaffDirectoryPageProps) {
     const { showAlert } = useModal();
-    const [staffList, setStaffList] = useState<Staff[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const initialCached = readCachedStaff();
+    const [staffList, setStaffList] = useState<Staff[]>(initialCached);
+    const [isLoading, setIsLoading] = useState(initialCached.length === 0);
     const [isSaving, setIsSaving] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
@@ -54,18 +74,23 @@ export function SuperAdminStaffDirectoryPage({ branches = [] }: SuperAdminStaffD
 
     const safeBranches = branches || [];
 
-    // Fetch Staff from API on mount
+    // Fetch Staff from API on mount (stale-while-revalidate using session cache)
     useEffect(() => {
         let isMounted = true;
         async function loadStaff() {
-            setIsLoading(true);
+            if (staffList.length === 0) setIsLoading(true);
             try {
                 const res = await api.hr.getStaff();
-                if (isMounted && res && res.staff) {
+                if (isMounted && res && Array.isArray(res.staff)) {
                     setStaffList(res.staff);
+                    writeCachedStaff(res.staff);
+                    setErrorMsg('');
                 }
             } catch (err: any) {
                 console.error('Failed to load staff list from server:', err);
+                if (isMounted && staffList.length === 0) {
+                    setErrorMsg(err.message || 'Failed to load staff directory from server.');
+                }
             } finally {
                 if (isMounted) setIsLoading(false);
             }
@@ -130,7 +155,9 @@ export function SuperAdminStaffDirectoryPage({ branches = [] }: SuperAdminStaffD
 
             const res = await api.hr.createStaff(payload);
             const created = res.staff || res;
-            setStaffList([created, ...staffList]);
+            const nextList = [created, ...staffList];
+            setStaffList(nextList);
+            writeCachedStaff(nextList);
             setShowOnboardModal(false);
             setCreatedSuccessStaff(created);
             setFullName('');
