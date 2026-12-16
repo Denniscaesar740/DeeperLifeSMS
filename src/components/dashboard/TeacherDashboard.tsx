@@ -20,15 +20,8 @@ interface TeacherDashboardProps {
 }
 
 export function TeacherDashboard({ students, assessments, onNavigateToScores }: TeacherDashboardProps) {
-    const assignedClass = 'JHS 2B';
-    const myStudents = students.filter((s) => s.classStream === '2B' || s.level === 'JHS 2');
-
-    const todaySchedule = [
-        { period: '08:00 AM - 08:45 AM', subject: 'Mathematics', classStream: 'JHS 2B', room: 'Classroom 2B', status: 'COMPLETED' },
-        { period: '08:45 AM - 09:30 AM', subject: 'Mathematics', classStream: 'JHS 3A', room: 'Lab 1', status: 'IN_PROGRESS' },
-        { period: '10:30 AM - 11:15 AM', subject: 'Further Math', classStream: 'JHS 2A', room: 'Classroom 2A', status: 'UPCOMING' },
-        { period: '01:00 PM - 01:45 PM', subject: 'Integrated Science', classStream: 'JHS 2B', room: 'Lab 2', status: 'UPCOMING' },
-    ];
+    const myStudents = students;
+    const todaySchedule: { period: string; subject: string; classStream: string; room: string; status: string }[] = [];
 
     return (
         <div className="space-y-4 font-sans text-xs">
@@ -40,10 +33,10 @@ export function TeacherDashboard({ students, assessments, onNavigateToScores }: 
                         <GraduationCap className="w-3.5 h-3.5 text-pink-400" /> Teacher Portal Dashboard
                     </div>
                     <h1 className="text-lg lg:text-xl font-serif font-black">
-                        Welcome Back, Mr. Emmanuel Boakye!
+                        Welcome Back!
                     </h1>
                     <p className="text-[11px] text-sky-100 mt-0.5 max-w-xl">
-                        Form Tutor for <strong className="text-amber-300">JHS 2B</strong> • Adenta Main Campus • Term 3, 2026 Academic Session
+                        DL Schools Ghana • Live Classroom &amp; Assessment Portal
                     </p>
                 </div>
 
@@ -60,8 +53,8 @@ export function TeacherDashboard({ students, assessments, onNavigateToScores }: 
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
                         <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Form Class Students</span>
-                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">{myStudents.length || 38}</span>
-                        <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5 block">JHS 2B Class Stream</span>
+                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">{myStudents.length}</span>
+                        <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5 block">Assigned Students</span>
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                         <Users className="w-5 h-5" />
@@ -71,8 +64,8 @@ export function TeacherDashboard({ students, assessments, onNavigateToScores }: 
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
                         <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Classes Today</span>
-                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">4 Periods</span>
-                        <span className="text-[10px] text-amber-600 font-semibold mt-0.5 block">1 Completed • 1 Live</span>
+                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">{todaySchedule.length} Periods</span>
+                        <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">From live timetable</span>
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                         <Calendar className="w-5 h-5" />
@@ -81,9 +74,9 @@ export function TeacherDashboard({ students, assessments, onNavigateToScores }: 
 
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
-                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Scores Pending</span>
-                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">12 Papers</span>
-                        <span className="text-[10px] text-rose-500 font-semibold mt-0.5 block">Math Term 3 Exam</span>
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Assessments Recorded</span>
+                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">{assessments.length}</span>
+                        <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">Synced scores</span>
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                         <FileCheck className="w-5 h-5" />
@@ -92,9 +85,13 @@ export function TeacherDashboard({ students, assessments, onNavigateToScores }: 
 
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
-                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Today's Attendance</span>
-                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">97.4%</span>
-                        <span className="text-[10px] text-sky-600 font-semibold mt-0.5 block">37 Present • 1 Absent</span>
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Avg Attendance</span>
+                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">
+                            {myStudents.length > 0
+                                ? `${(myStudents.reduce((s, st) => s + (Number(st.attendancePercent) || 0), 0) / myStudents.length).toFixed(1)}%`
+                                : '0.0%'}
+                        </span>
+                        <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">From SIS records</span>
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
                         <CheckCircle2 className="w-5 h-5" />

@@ -9,7 +9,6 @@ node_modules/
 .env.production.local
 
 # Build & Output
-dist/
 dist-ssr/
 *.local
 

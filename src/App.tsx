@@ -895,8 +895,12 @@ export function App() {
                 <Header
                     currentUser={currentUser}
                     branches={branches}
+                    students={scopedStudents}
+                    invoices={scopedInvoices}
+                    admissions={scopedAdmissions}
                     activeBranchId={activeBranchId}
                     onSelectBranch={handleSelectBranch}
+                    onNavigateTab={nav}
                     onRoleChange={handleRoleChange}
                     onLogout={handleLogout}
                     searchTerm={searchTerm}

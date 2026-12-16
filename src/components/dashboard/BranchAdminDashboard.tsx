@@ -19,7 +19,10 @@ interface BranchAdminDashboardProps {
 }
 
 export function BranchAdminDashboard({ branches, students, onNavigateTab }: BranchAdminDashboardProps) {
-    const campus = branches[0] || { name: 'Adenta Main Campus', studentCount: 420, teacherCount: 28, capacity: 500 };
+    const campus = branches[0] || { name: 'Your Campus', capacity: 0 };
+    const studentCount = students.length;
+    const capacity = (campus as any).capacity || 0;
+    const utilPercent = capacity > 0 ? Math.round((studentCount / capacity) * 100) : 0;
 
     return (
         <div className="space-y-4 font-sans text-xs">
@@ -51,8 +54,8 @@ export function BranchAdminDashboard({ branches, students, onNavigateTab }: Bran
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
                         <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Campus Enrolled Pupils</span>
-                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">{students.length || 420} / 500</span>
-                        <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5 block">84% Capacity Utilization</span>
+                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">{studentCount}{capacity > 0 ? ` / ${capacity}` : ''}</span>
+                        <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5 block">{capacity > 0 ? `${utilPercent}% Capacity Utilization` : 'Enrolled in campus'}</span>
                     </div>
 
                     <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-600 flex items-center justify-center">
@@ -63,8 +66,8 @@ export function BranchAdminDashboard({ branches, students, onNavigateTab }: Bran
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
                         <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Active Campus Staff</span>
-                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">28 Teachers</span>
-                        <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5 block">100% On-Duty Today</span>
+                        <span className="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5 block">0 Teachers</span>
+                        <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">Syncing with HR directory</span>
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-600 flex items-center justify-center">
                         <UserCheck className="w-5 h-5" />
@@ -74,8 +77,8 @@ export function BranchAdminDashboard({ branches, students, onNavigateTab }: Bran
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
                         <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Facility Requisitions</span>
-                        <span className="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5 block">3 Pending</span>
-                        <span className="text-[10px] text-amber-600 font-semibold mt-0.5 block">Lab 2 AC Repair Requested</span>
+                        <span className="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5 block">0 Pending</span>
+                        <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">No open maintenance tickets</span>
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center">
                         <Home className="w-5 h-5" />
@@ -85,8 +88,8 @@ export function BranchAdminDashboard({ branches, students, onNavigateTab }: Bran
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
                         <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Term Fee Revenue</span>
-                        <span className="text-xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5 block">GHS 184.5k</span>
-                        <span className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold mt-0.5 block">Adenta Branch Ledger</span>
+                        <span className="text-xl font-extrabold text-sky-600 dark:text-sky-400 mt-0.5 block">GHS 0.00</span>
+                        <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">{campus.name} Ledger</span>
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-600 flex items-center justify-center">
                         <TrendingUp className="w-5 h-5" />

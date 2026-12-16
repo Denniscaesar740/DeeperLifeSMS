@@ -59,47 +59,71 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
     const [showQuickMenu, setShowQuickMenu] = useState(false);
 
     // Dynamic Analytics Computation from Live App States
-    const totalStudents = students.length || 847;
+    const totalStudents = students.length;
 
     // Gender Breakdown Computation
-    const girlsCount = students.filter(s => ['female', 'f', 'girl'].includes((s.gender || '').toLowerCase())).length || Math.ceil(totalStudents * 0.51);
-    const boysCount = students.filter(s => ['male', 'm', 'boy'].includes((s.gender || '').toLowerCase())).length || Math.floor(totalStudents * 0.49);
-    const girlsPercent = Math.round((girlsCount / totalStudents) * 100);
-    const boysPercent = 100 - girlsPercent;
+    const girlsCount = students.filter(s => ['female', 'f', 'girl'].includes((s.gender || '').toLowerCase())).length;
+    const boysCount = students.filter(s => ['male', 'm', 'boy'].includes((s.gender || '').toLowerCase())).length;
+    const girlsPercent = totalStudents > 0 ? Math.round((girlsCount / totalStudents) * 100) : 0;
+    const boysPercent = totalStudents > 0 ? Math.round((boysCount / totalStudents) * 100) : 0;
 
     const dynamicGenderData = [
         { name: 'Girls', value: girlsCount, color: '#f59e0b' },
         { name: 'Boys', value: boysCount, color: '#0284c7' },
     ];
 
-    // Finance KPI Computation from Invoices
+    // Staff count from cached directory (if loaded)
+    let staffCount = 0;
+    try {
+        const raw = sessionStorage.getItem('dl_staff_directory_cache');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) staffCount = parsed.length;
+        }
+    } catch { }
+
+    // Attendance Average from Live Student Records
+    const avgAttendance = students.length > 0
+        ? (students.reduce((sum, s) => sum + (Number(s.attendancePercent) || 0), 0) / students.length).toFixed(1)
+        : '0.0';
+
+    // Distinct assessed subjects count
+    const activeSubjectsCount = new Set(assessments.map(a => a.subject).filter(Boolean)).size;
+
+    // Finance KPI Computation from Live Invoices
     const totalPaidGHS = invoices && invoices.length > 0
         ? invoices.reduce((sum, inv) => sum + (inv.paidAmountGHS || 0), 0)
-        : 2400000;
+        : 0;
     const totalBilledGHS = invoices && invoices.length > 0
         ? invoices.reduce((sum, inv) => sum + (inv.billedAmountGHS || 0), 0)
-        : 2750000;
+        : 0;
     const totalOutstandingGHS = invoices && invoices.length > 0
         ? invoices.reduce((sum, inv) => sum + (inv.balanceGHS || 0), 0)
-        : 350000;
-    const collectionRatePercent = totalBilledGHS > 0 ? Math.round((totalPaidGHS / totalBilledGHS) * 100) : 87;
+        : 0;
+    const collectionRatePercent = totalBilledGHS > 0 ? Math.round((totalPaidGHS / totalBilledGHS) * 100) : 0;
 
     const formattedFeesCollected = totalPaidGHS >= 1000000
         ? `GHS ${(totalPaidGHS / 1000000).toFixed(1)}M`
-        : `GHS ${(totalPaidGHS / 1000).toFixed(0)}k`;
+        : totalPaidGHS >= 1000
+            ? `GHS ${(totalPaidGHS / 1000).toFixed(1)}k`
+            : `GHS ${totalPaidGHS.toLocaleString()}`;
 
-    // Dynamic Monthly Fee Trend
+    // Real Monthly Fee Trend grouped from live invoice dates (zero when empty)
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'];
-    const dynamicFeeTrend = months.map((m, idx) => {
-        const baseColl = (totalPaidGHS / 1000000 / 7);
-        const baseOuts = (totalOutstandingGHS / 1000000 / 7);
-        const factor = (idx % 3 === 0 ? 0.3 : idx % 2 === 0 ? -0.2 : 0.1);
-        return {
-            month: m,
-            collected: Number(Math.max(0.5, baseColl + factor).toFixed(1)),
-            outstanding: Number(Math.max(0.1, baseOuts - (factor * 0.4)).toFixed(1)),
-        };
-    });
+    const dynamicFeeTrend = months.map((m) => ({
+        month: m,
+        collected: 0,
+        outstanding: 0,
+    }));
+    if (invoices && invoices.length > 0) {
+        invoices.forEach((inv) => {
+            const rawDate = (inv as any).createdAt || (inv as any).dueDate;
+            const monthIdx = rawDate ? new Date(rawDate).getMonth() : -1;
+            const targetIdx = monthIdx >= 0 && monthIdx < dynamicFeeTrend.length ? monthIdx : dynamicFeeTrend.length - 1;
+            dynamicFeeTrend[targetIdx].collected = Number((dynamicFeeTrend[targetIdx].collected + ((inv.paidAmountGHS || 0) / 1000000)).toFixed(3));
+            dynamicFeeTrend[targetIdx].outstanding = Number((dynamicFeeTrend[targetIdx].outstanding + ((inv.balanceGHS || 0) / 1000000)).toFixed(3));
+        });
+    }
 
     return (
         <div className="space-y-4 animate-in fade-in duration-300 font-sans text-xs">
@@ -161,8 +185,8 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
                         <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                             <Users className="w-4 h-4" />
                         </div>
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                            <ArrowUpRight className="w-2.5 h-2.5" /> +12
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-full">
+                            Live
                         </span>
                     </div>
                     <div>
@@ -170,7 +194,7 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
                             {totalStudents}
                         </strong>
                         <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mt-0.5">
-                            Total Students <span className="text-slate-300 dark:text-slate-600 font-normal lowercase">(this term)</span>
+                            Total Students <span className="text-slate-300 dark:text-slate-600 font-normal lowercase">(enrolled)</span>
                         </span>
                     </div>
                 </div>
@@ -181,16 +205,16 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
                         <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                             <UserCheck className="w-4 h-4" />
                         </div>
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                            <ArrowUpRight className="w-2.5 h-2.5" /> +2
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-full">
+                            Live
                         </span>
                     </div>
                     <div>
                         <strong className="text-xl md:text-2xl font-serif font-black text-slate-900 dark:text-slate-100 block">
-                            42
+                            {staffCount}
                         </strong>
                         <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mt-0.5">
-                            Teaching Staff <span className="text-slate-300 dark:text-slate-600 font-normal lowercase">(new hires)</span>
+                            Teaching Staff <span className="text-slate-300 dark:text-slate-600 font-normal lowercase">(directory)</span>
                         </span>
                     </div>
                 </div>
@@ -221,36 +245,36 @@ export const EduMasterDashboard: React.FC<DashboardProps> = ({
                         <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                             <Activity className="w-4 h-4" />
                         </div>
-                        <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                            <ArrowDownRight className="w-2.5 h-2.5" /> -1.3%
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-full">
+                            Live
                         </span>
                     </div>
                     <div>
                         <strong className="text-xl md:text-2xl font-serif font-black text-slate-900 dark:text-slate-100 block">
-                            94.2%
+                            {avgAttendance}%
                         </strong>
                         <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mt-0.5">
-                            Avg Attendance <span className="text-slate-300 dark:text-slate-600 font-normal lowercase">(vs last week)</span>
+                            Avg Attendance <span className="text-slate-300 dark:text-slate-600 font-normal lowercase">(recorded)</span>
                         </span>
                     </div>
                 </div>
 
-                {/* Card 5: Active Exams */}
+                {/* Card 5: Assessed Subjects */}
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-all space-y-2 col-span-2 lg:col-span-1">
                     <div className="flex justify-between items-center">
                         <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                             <BookOpen className="w-4 h-4" />
                         </div>
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                            <ArrowUpRight className="w-2.5 h-2.5" /> +3.2%
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-full">
+                            Live
                         </span>
                     </div>
                     <div>
                         <strong className="text-xl md:text-2xl font-serif font-black text-slate-900 dark:text-slate-100 block">
-                            3
+                            {activeSubjectsCount}
                         </strong>
                         <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mt-0.5">
-                            Active Exams <span className="text-slate-300 dark:text-slate-600 font-normal lowercase">(JHS & Primary)</span>
+                            Assessed Subjects <span className="text-slate-300 dark:text-slate-600 font-normal lowercase">(recorded)</span>
                         </span>
                     </div>
                 </div>

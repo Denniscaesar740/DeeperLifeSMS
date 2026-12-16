@@ -1,0 +1,25 @@
+import mongoose, { Schema } from 'mongoose';
+const ClinicVisitSchema = new Schema({
+    studentId: { type: String, required: true },
+    studentName: { type: String, required: true },
+    studentLevel: { type: String, default: '' },
+    branchId: { type: String, default: '' },
+    visitDate: { type: String, required: true },
+    visitTime: { type: String, default: '' },
+    complaint: { type: String, required: true },
+    diagnosis: { type: String, default: '' },
+    treatmentGiven: { type: String, required: true },
+    prescription: { type: String, default: '' },
+    temperature: { type: String, default: '' },
+    bloodPressure: { type: String, default: '' },
+    weight: { type: String, default: '' },
+    allergiesNoted: { type: String, default: 'None' },
+    nurseName: { type: String, required: true },
+    referredToHospital: { type: Boolean, default: false },
+    hospitalName: { type: String, default: '' },
+    parentNotified: { type: Boolean, default: false },
+    parentNotificationMethod: { type: String, default: '' },
+    followUpDate: { type: String, default: null },
+    status: { type: String, enum: ['TREATED', 'REFERRED', 'FOLLOW_UP', 'CLOSED'], default: 'TREATED' },
+}, { timestamps: true });
+export const ClinicVisitModel = mongoose.models.ClinicVisit || mongoose.model('ClinicVisit', ClinicVisitSchema);

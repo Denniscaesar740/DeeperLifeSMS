@@ -25,17 +25,31 @@ interface HeadteacherDashboardProps {
 
 export function HeadteacherDashboard({ students, assessments, branches, onNavigateTab }: HeadteacherDashboardProps) {
     const { showAlert } = useModal();
-    const activeBranch = branches[0] || { name: 'Adenta Main Campus', studentCount: 420, teacherCount: 28 };
-    const pendingReportCards = 14;
-    const teacherAttendanceRate = '96.4%';
-    const totalStudentsInCampus = students.length || 420;
+    const activeBranch = branches[0] || { name: 'Your Campus' };
+    const totalStudentsInCampus = students.length;
+    const avgAttendanceRate = students.length > 0
+        ? `${(students.reduce((s, st) => s + (Number(st.attendancePercent) || 0), 0) / students.length).toFixed(1)}%`
+        : '0.0%';
 
-    const teacherSubmissions = [
-        { teacher: 'Mr. Emmanuel Boakye', subject: 'Mathematics (JHS 2)', status: 'APPROVED', date: 'Today, 09:15 AM' },
-        { teacher: 'Mrs. Rebecca Osei', subject: 'English Language (Primary 5)', status: 'PENDING_APPROVAL', date: 'Today, 11:30 AM' },
-        { teacher: 'Mr. Joseph Mensah', subject: 'Integrated Science (JHS 3)', status: 'PENDING_APPROVAL', date: 'Yesterday' },
-        { teacher: 'Ms. Grace Kamau', subject: 'Social Studies (JHS 1)', status: 'APPROVED', date: 'Yesterday' },
-    ];
+    // Live subject pass rates computed from assessments
+    const subjectMap = new Map<string, { total: number; passed: number }>();
+    assessments.forEach((a) => {
+        const subj = a.subject || 'General';
+        const anyA = a as any;
+        const score = typeof anyA.totalScore === 'number'
+            ? anyA.totalScore
+            : Number(anyA.classScore || 0) + Number(anyA.examScore || 0);
+        const cur = subjectMap.get(subj) || { total: 0, passed: 0 };
+        cur.total += 1;
+        if (score >= 50) cur.passed += 1;
+        subjectMap.set(subj, cur);
+    });
+    const subjectRates = Array.from(subjectMap.entries()).map(([subject, stat]) => ({
+        subject,
+        rate: stat.total > 0 ? Math.round((stat.passed / stat.total) * 100) : 0,
+    }));
+    const pendingReportCards = 0;
+    const teacherSubmissions: { teacher: string; subject: string; status: string; date: string }[] = [];
 
     return (
         <div className="space-y-4 font-sans text-xs">
@@ -79,9 +93,9 @@ export function HeadteacherDashboard({ students, assessments, branches, onNaviga
 
                 <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
                     <div>
-                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Teacher Attendance Today</span>
-                        <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 block">{teacherAttendanceRate}</span>
-                        <span className="text-[10px] text-emerald-600 font-semibold mt-0.5 block">27 of 28 Teachers Present</span>
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Student Attendance Avg</span>
+                        <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 block">{avgAttendanceRate}</span>
+                        <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">From live SIS records</span>
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
                         <UserCheck className="w-5 h-5" />
@@ -122,7 +136,12 @@ export function HeadteacherDashboard({ students, assessments, branches, onNaviga
                     </div>
 
                     <div className="space-y-2.5">
-                        {teacherSubmissions.map((sub, idx) => (
+                        {teacherSubmissions.length === 0 ? (
+                            <div className="p-6 text-center bg-slate-50 dark:bg-slate-800 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-500">
+                                No score sheet submissions pending approval.
+                            </div>
+                        ) : (
+                            teacherSubmissions.map((sub, idx) => (
                             <div key={idx} className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
                                 <div>
                                     <h4 className="font-bold text-slate-900 dark:text-white text-xs">{sub.teacher}</h4>
@@ -148,7 +167,8 @@ export function HeadteacherDashboard({ students, assessments, branches, onNaviga
                                     )}
                                 </div>
                             </div>
-                        ))}
+                        ))
+                        )}
                     </div>
                 </div>
 
@@ -158,35 +178,23 @@ export function HeadteacherDashboard({ students, assessments, branches, onNaviga
                     </h3>
 
                     <div className="space-y-2.5 text-xs">
-                        <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1">
-                            <div className="flex justify-between font-bold text-slate-900 dark:text-white text-[11px]">
-                                <span>Mathematics Department</span>
-                                <span className="text-emerald-600 font-mono">94.2% Pass Rate</span>
+                        {subjectRates.length === 0 ? (
+                            <div className="p-6 text-center bg-slate-50 dark:bg-slate-800 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-500">
+                                No assessment records available yet.
                             </div>
-                            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5">
-                                <div className="bg-emerald-600 h-1.5 rounded-full w-[94%]"></div>
-                            </div>
-                        </div>
-
-                        <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1">
-                            <div className="flex justify-between font-bold text-slate-900 dark:text-white text-[11px]">
-                                <span>Integrated Science</span>
-                                <span className="text-emerald-600 font-mono">91.8% Pass Rate</span>
-                            </div>
-                            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5">
-                                <div className="bg-emerald-600 h-1.5 rounded-full w-[91%]"></div>
-                            </div>
-                        </div>
-
-                        <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1">
-                            <div className="flex justify-between font-bold text-slate-900 dark:text-white text-[11px]">
-                                <span>English Language</span>
-                                <span className="text-emerald-600 font-mono">96.5% Pass Rate</span>
-                            </div>
-                            <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5">
-                                <div className="bg-emerald-600 h-1.5 rounded-full w-[96%]"></div>
-                            </div>
-                        </div>
+                        ) : (
+                            subjectRates.map((sr) => (
+                                <div key={sr.subject} className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1">
+                                    <div className="flex justify-between font-bold text-slate-900 dark:text-white text-[11px]">
+                                        <span>{sr.subject}</span>
+                                        <span className="text-emerald-600 font-mono">{sr.rate}% Pass Rate</span>
+                                    </div>
+                                    <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5">
+                                        <div className="bg-emerald-600 h-1.5 rounded-full" style={{ width: `${Math.min(100, sr.rate)}%` }}></div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
                     </div>
                 </div>
             </div>

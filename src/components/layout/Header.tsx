@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Search, Bell, Moon, Sun, ChevronDown, UserCheck, Shield, Camera, Cloud } from 'lucide-react';
-import { User, RoleType, Branch } from '../../types';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { Search, Bell, Moon, Sun, ChevronDown, UserCheck, Shield, Camera, Cloud, Users, Receipt, UserPlus, Building2, GraduationCap, X } from 'lucide-react';
+import { User, RoleType, Branch, Student, FeeInvoice, AdmissionApplication, Staff } from '../../types';
 import { AuthStore } from '../../lib/authStore';
 import { ImageUploader } from '../common/ImageUploader';
 import { api } from '../../lib/api';
@@ -8,8 +8,12 @@ import { api } from '../../lib/api';
 interface HeaderProps {
     currentUser: User;
     branches: Branch[];
+    students?: Student[];
+    invoices?: FeeInvoice[];
+    admissions?: AdmissionApplication[];
     activeBranchId: string;
     onSelectBranch: (branchId: string) => void;
+    onNavigateTab?: (tab: string) => void;
     onRoleChange: (role: RoleType) => void;
     onLogout: () => void;
     searchTerm: string;
@@ -23,8 +27,12 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
     currentUser,
     branches,
+    students = [],
+    invoices = [],
+    admissions = [],
     activeBranchId,
     onSelectBranch,
+    onNavigateTab,
     onRoleChange,
     onLogout,
     searchTerm,
@@ -37,8 +45,111 @@ export const Header: React.FC<HeaderProps> = ({
 
     const [showRoleDropdown, setShowRoleDropdown] = useState(false);
     const [showAvatarModal, setShowAvatarModal] = useState(false);
+    const [showSearchResults, setShowSearchResults] = useState(false);
     const [avatarUrl, setAvatarUrl] = useState(currentUser.avatarUrl || '');
     const [isSavingAvatar, setIsSavingAvatar] = useState(false);
+    const searchContainerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
+                setShowSearchResults(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const searchResults = useMemo(() => {
+        const q = searchTerm.trim().toLowerCase();
+        if (!q) return { students: [] as Student[], invoices: [] as FeeInvoice[], admissions: [] as AdmissionApplication[], branches: [] as Branch[], staff: [] as Staff[], total: 0 };
+
+        let cachedStaff: Staff[] = [];
+        try {
+            const raw = sessionStorage.getItem('dl_staff_directory_cache');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) cachedStaff = parsed;
+            }
+        } catch { }
+
+        const matchedStudents = students
+            .filter((s) =>
+                (s.fullName || '').toLowerCase().includes(q) ||
+                (s.admissionNo || '').toLowerCase().includes(q) ||
+                (s.parentName || '').toLowerCase().includes(q) ||
+                (s.parentPhone || '').toLowerCase().includes(q) ||
+                (s.level || '').toLowerCase().includes(q)
+            )
+            .slice(0, 5);
+
+        const matchedInvoices = invoices
+            .filter((i) =>
+                (i.invoiceNo || '').toLowerCase().includes(q) ||
+                (i.studentName || '').toLowerCase().includes(q) ||
+                (i.status || '').toLowerCase().includes(q)
+            )
+            .slice(0, 4);
+
+        const matchedAdmissions = admissions
+            .filter((a) =>
+                (a.applicantName || '').toLowerCase().includes(q) ||
+                (a.applicationNo || '').toLowerCase().includes(q) ||
+                (a.parentName || '').toLowerCase().includes(q) ||
+                (a.parentPhone || '').toLowerCase().includes(q)
+            )
+            .slice(0, 4);
+
+        const matchedBranches = branches
+            .filter((b) =>
+                (b.name || '').toLowerCase().includes(q) ||
+                (b.city || '').toLowerCase().includes(q) ||
+                ((b as any).code || '').toLowerCase().includes(q)
+            )
+            .slice(0, 3);
+
+        const matchedStaff = cachedStaff
+            .filter((st) =>
+                (st.fullName || '').toLowerCase().includes(q) ||
+                (st.staffNo || '').toLowerCase().includes(q) ||
+                (st.department || '').toLowerCase().includes(q) ||
+                (st.jobTitle || '').toLowerCase().includes(q)
+            )
+            .slice(0, 4);
+
+        return {
+            students: matchedStudents,
+            invoices: matchedInvoices,
+            admissions: matchedAdmissions,
+            branches: matchedBranches,
+            staff: matchedStaff,
+            total:
+                matchedStudents.length +
+                matchedInvoices.length +
+                matchedAdmissions.length +
+                matchedBranches.length +
+                matchedStaff.length,
+        };
+    }, [searchTerm, students, invoices, admissions, branches]);
+
+    const handleSearchSelect = (tab: string) => {
+        if (onNavigateTab) onNavigateTab(tab);
+        setShowSearchResults(false);
+    };
+
+    const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Escape') {
+            setShowSearchResults(false);
+            return;
+        }
+        if (e.key === 'Enter' && searchTerm.trim()) {
+            if (searchResults.students.length > 0) handleSearchSelect('students');
+            else if (searchResults.staff.length > 0) handleSearchSelect('teachers');
+            else if (searchResults.invoices.length > 0) handleSearchSelect('finance');
+            else if (searchResults.admissions.length > 0) handleSearchSelect('admissions');
+            else if (searchResults.branches.length > 0) handleSearchSelect('branches');
+        }
+    };
 
     const handleSaveAvatar = async () => {
         setIsSavingAvatar(true);
@@ -57,14 +168,14 @@ export const Header: React.FC<HeaderProps> = ({
 
     const roles: { role: RoleType; label: string }[] = [
         { role: 'SUPER_ADMIN', label: 'Super Administrator' },
-        { role: 'BRANCH_ADMIN', label: 'Branch Admin (Mrs. Grace Kamau)' },
+        { role: 'BRANCH_ADMIN', label: 'Branch Admin' },
         { role: 'HEADTEACHER', label: 'Headteacher' },
-        { role: 'TEACHER', label: 'Teacher (Mr. Boakye)' },
+        { role: 'TEACHER', label: 'Teacher' },
         { role: 'ACCOUNTANT', label: 'Accountant' },
         { role: 'CASHIER', label: 'Cashier' },
         { role: 'ADMISSIONS_OFFICER', label: 'Admissions Officer' },
-        { role: 'PARENT', label: 'Parent Portal (Mr. Owusu)' },
-        { role: 'STUDENT', label: 'Student Portal (Ezekiel)' },
+        { role: 'PARENT', label: 'Parent Portal' },
+        { role: 'STUDENT', label: 'Student Portal' },
         { role: 'AUDITOR', label: 'System Auditor' },
     ];
 
@@ -112,16 +223,160 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Center Search Input */}
-            <div className="hidden md:flex items-center flex-1 max-w-md mx-6">
+            <div ref={searchContainerRef} className="hidden md:flex items-center flex-1 max-w-md mx-6">
                 <div className="relative w-full">
-                    <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                         type="text"
-                        placeholder="Search students, staff, invoices..."
+                        placeholder="Search students, staff, invoices, admissions..."
                         value={searchTerm}
-                        onChange={(e) => onSearchChange(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-sans text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-sky-600 focus:border-transparent transition-all shadow-inner"
+                        onFocus={() => setShowSearchResults(true)}
+                        onKeyDown={handleSearchKeyDown}
+                        onChange={(e) => {
+                            onSearchChange(e.target.value);
+                            setShowSearchResults(true);
+                        }}
+                        className="w-full pl-9 pr-8 py-2 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-sans text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-sky-600 focus:border-transparent transition-all shadow-inner"
                     />
+                    {searchTerm && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onSearchChange('');
+                                setShowSearchResults(false);
+                            }}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5 cursor-pointer"
+                            title="Clear search"
+                        >
+                            <X className="w-3.5 h-3.5" />
+                        </button>
+                    )}
+
+                    {/* Global Search Results Dropdown */}
+                    {showSearchResults && searchTerm.trim().length > 0 && (
+                        <div className="absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-h-96 overflow-y-auto z-50 divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                            {searchResults.total === 0 ? (
+                                <div className="p-4 text-center text-slate-500 dark:text-slate-400">
+                                    No results found for &ldquo;{searchTerm.trim()}&rdquo;
+                                </div>
+                            ) : (
+                                <>
+                                    {searchResults.students.length > 0 && (
+                                        <div className="p-2">
+                                            <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                                <Users className="w-3 h-3" /> Students
+                                            </span>
+                                            {searchResults.students.map((st) => (
+                                                <button
+                                                    key={st.id}
+                                                    onClick={() => handleSearchSelect('students')}
+                                                    className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <div className="font-bold text-slate-900 dark:text-white truncate">{st.fullName}</div>
+                                                        <div className="text-[10px] text-slate-500 truncate">{st.admissionNo} • {st.level}</div>
+                                                    </div>
+                                                    <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 shrink-0">View</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {searchResults.staff.length > 0 && (
+                                        <div className="p-2">
+                                            <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                                <GraduationCap className="w-3 h-3" /> Staff
+                                            </span>
+                                            {searchResults.staff.map((st) => (
+                                                <button
+                                                    key={st.id || st.staffNo}
+                                                    onClick={() => handleSearchSelect('teachers')}
+                                                    className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <div className="font-bold text-slate-900 dark:text-white truncate">{st.fullName}</div>
+                                                        <div className="text-[10px] text-slate-500 truncate">{st.jobTitle} • {st.department}</div>
+                                                    </div>
+                                                    <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 shrink-0">View</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {searchResults.invoices.length > 0 && (
+                                        <div className="p-2">
+                                            <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                                <Receipt className="w-3 h-3" /> Invoices
+                                            </span>
+                                            {searchResults.invoices.map((inv) => (
+                                                <button
+                                                    key={inv.id}
+                                                    onClick={() => handleSearchSelect('finance')}
+                                                    className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <div className="font-bold text-slate-900 dark:text-white truncate">{inv.studentName}</div>
+                                                        <div className="text-[10px] text-slate-500 truncate">{inv.invoiceNo} • GHS {inv.balanceGHS} due</div>
+                                                    </div>
+                                                    <span className={`text-[10px] font-bold shrink-0 px-1.5 py-0.5 rounded-full ${
+                                                        inv.status === 'PAID'
+                                                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300'
+                                                            : inv.status === 'OVERDUE'
+                                                                ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300'
+                                                                : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
+                                                    }`}>
+                                                        {inv.status}
+                                                    </span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {searchResults.admissions.length > 0 && (
+                                        <div className="p-2">
+                                            <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                                <UserPlus className="w-3 h-3" /> Admissions
+                                            </span>
+                                            {searchResults.admissions.map((adm) => (
+                                                <button
+                                                    key={adm.id}
+                                                    onClick={() => handleSearchSelect('admissions')}
+                                                    className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <div className="font-bold text-slate-900 dark:text-white truncate">{adm.applicantName}</div>
+                                                        <div className="text-[10px] text-slate-500 truncate">{adm.applicationNo} • {adm.status}</div>
+                                                    </div>
+                                                    <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 shrink-0">View</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {searchResults.branches.length > 0 && (
+                                        <div className="p-2">
+                                            <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                                                <Building2 className="w-3 h-3" /> Branches
+                                            </span>
+                                            {searchResults.branches.map((br) => (
+                                                <button
+                                                    key={br.id}
+                                                    onClick={() => handleSearchSelect('branches')}
+                                                    className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-slate-800 flex items-center justify-between gap-2 cursor-pointer"
+                                                >
+                                                    <div className="min-w-0">
+                                                        <div className="font-bold text-slate-900 dark:text-white truncate">{br.name}</div>
+                                                        <div className="text-[10px] text-slate-500 truncate">{br.city}</div>
+                                                    </div>
+                                                    <span className="text-[10px] font-semibold text-sky-600 dark:text-sky-400 shrink-0">View</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
 

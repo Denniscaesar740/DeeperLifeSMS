@@ -61,66 +61,11 @@ hrRouter.get('/staff', authenticateToken, async (req: Request, res: Response) =>
             filter.status = String(req.query.status);
         }
 
-        let staff = await StaffModel.find(filter)
+        const staff = await StaffModel.find(filter)
             .select('-__v')
             .sort({ createdAt: -1 })
             .lean();
 
-        // Only auto-seed when the entire collection is empty (no filters applied)
-        if (staff.length === 0 && Object.keys(filter).length === 0) {
-            const initialStaff = [
-                {
-                    staffNo: 'DLS-STF-101',
-                    fullName: 'Mr. Francis Boakye',
-                    gender: 'Male',
-                    phone: '+233 24 555 8899',
-                    email: 'f.boakye@dlschools.edu.gh',
-                    jobTitle: 'Senior Mathematics & ICT Teacher',
-                    department: 'Mathematics & STEM',
-                    branchId: 'br-accra',
-                    branchName: 'Accra Central Campus (Dansoman)',
-                    employmentType: 'Full-Time',
-                    salaryGHS: 3800,
-                    classesAssigned: ['JHS 1 Gold', 'JHS 2 Grace'],
-                    subjectsAssigned: ['Mathematics', 'ICT'],
-                    status: 'ACTIVE',
-                },
-                {
-                    staffNo: 'DLS-STF-102',
-                    fullName: 'Mrs. Deborah Adjei',
-                    gender: 'Female',
-                    phone: '+233 20 777 3322',
-                    email: 'd.adjei@dlschools.edu.gh',
-                    jobTitle: 'English & Integrated Science Lead',
-                    department: 'Languages & Science',
-                    branchId: 'br-accra',
-                    branchName: 'Accra Central Campus (Dansoman)',
-                    employmentType: 'Full-Time',
-                    salaryGHS: 3600,
-                    classesAssigned: ['JHS 1 Gold', 'Primary 5 Excellence'],
-                    subjectsAssigned: ['English Language', 'Integrated Science'],
-                    status: 'ACTIVE',
-                },
-                {
-                    staffNo: 'DLS-STF-103',
-                    fullName: 'Mr. Kwame Asante',
-                    gender: 'Male',
-                    phone: '+233 24 888 9900',
-                    email: 'k.asante@dlschools.edu.gh',
-                    jobTitle: 'Social Studies & RME Teacher',
-                    department: 'Humanities & Social Studies',
-                    branchId: 'br-kumasi',
-                    branchName: 'Kumasi City Campus (Nhyiaeso)',
-                    employmentType: 'Full-Time',
-                    salaryGHS: 3200,
-                    classesAssigned: ['JHS 1 Gold', 'JHS 2 Grace'],
-                    subjectsAssigned: ['Social Studies', 'RME'],
-                    status: 'ACTIVE',
-                }
-            ];
-            const inserted = await StaffModel.insertMany(initialStaff);
-            staff = inserted.map((doc) => doc.toObject());
-        }
         const formatted = staff.map(fmt);
         return res.json({ count: formatted.length, staff: formatted });
     } catch (err: any) {
